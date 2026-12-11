@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Detective v2 – Six-Case Recruiting Challenge</title>
+<meta name="claude:search" content="Code Detective v2 is a gamified recruiting challenge for computer science and engineering graduates with six cases in three departments: SQL investigations, a cipher, a big-data ledger, a write-the-function task with a JavaScript runner, and a tap-the-bug code review. Candidates choose their own language, earn a Skills Card, and appear on a live host leaderboard. Includes host and player guides.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e8edf1;--card:#f8fafb;--ink:#14213d;--mut:#55627a;--line:#c3cdd8;--acc:#c8372d;--ok:#1f7a5c;--hi:#fff3c4;--code:#eef2f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1724;--card:#182235;--ink:#e6ebf3;--mut:#9aa8bf;--line:#2c3a52;--acc:#ff6b5e;--ok:#4fd1a1;--hi:#3a3216;--code:#101a2b}}
+:root[data-theme="dark"]{--bg:#0f1724;--card:#182235;--ink:#e6ebf3;--mut:#9aa8bf;--line:#2c3a52;--acc:#ff6b5e;--ok:#4fd1a1;--hi:#3a3216;--code:#101a2b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+header{padding:18px 16px 0;max-width:980px;margin:auto}
+h1,h2,h3,.mono{font-family:"Courier Prime",ui-monospace,Menlo,monospace}
+h1{font-size:28px;margin:0}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:18px 0 6px}
+.sub{color:var(--mut);margin:2px 0 12px}
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--ink)}
+nav button{background:none;border:2px solid transparent;border-bottom:0;padding:8px 14px;font:600 15px "IBM Plex Sans",sans-serif;color:var(--mut);cursor:pointer;white-space:nowrap;border-radius:6px 6px 0 0}
+nav button[aria-selected=true]{background:var(--card);color:var(--ink);border-color:var(--ink);margin-bottom:-2px}
+main{max-width:980px;margin:auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.stamp{display:inline-block;border:3px solid var(--acc);color:var(--acc);font:700 15px "Courier Prime",monospace;padding:2px 10px;transform:rotate(-4deg);border-radius:4px}
+button.b{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:10px 16px;font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer;min-height:44px}
+button.b.alt{background:none;color:var(--ink);border:2px solid var(--ink)}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{width:100%;font:16px "IBM Plex Sans",sans-serif;padding:10px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{font-family:"Courier Prime",ui-monospace,monospace;min-height:90px}
+select{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:4px 10px;font:13px "Courier Prime",monospace;cursor:pointer;color:var(--ink)}
+.scroll{overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:6px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font:13px "Courier Prime",monospace}
+th,td{padding:4px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--code);position:sticky;top:0}
+.hint{background:var(--hi);border-left:4px solid var(--acc);padding:8px 12px;margin-top:8px;border-radius:4px}
+.msg{margin-top:8px;font-weight:600}.bad{color:var(--acc)}.good{color:var(--ok)}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.pill{font-family:"Courier Prime",monospace;font-weight:700}
+.lb{list-style:none;padding:0;margin:0;counter-reset:r}
+.lb li{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px dashed var(--line);font-size:18px}
+.lb li::before{counter-increment:r;content:counter(r)".";width:34px;font-family:"Courier Prime",monospace;font-weight:700;color:var(--acc)}
+.lb li span:first-of-type{flex:1}
+.tick{background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-family:"Courier Prime",monospace;margin:4px 0}
+.skill{border:3px double var(--ink);padding:20px;border-radius:10px;background:var(--card)}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600}
+code{font-family:"Courier Prime",monospace;background:var(--code);padding:1px 5px;border-radius:3px}
+ul,ol{padding-left:22px}li{margin:3px 0}
+.depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.dept{border:2px solid var(--ink);border-radius:8px;padding:12px;background:var(--card)}
+.dept h3{margin:0 0 8px}
+.cb{display:block;width:100%;text-align:left;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px;cursor:pointer;color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif}
+.cb small{display:block;font-weight:400;color:var(--mut)}
+.cb.done{border-color:var(--ok)}.cb.done::after{content:" ✓ solved";color:var(--ok);font-weight:600}
+.code{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.ln{display:flex;width:100%;text-align:left;background:var(--code);border:0;border-bottom:1px solid var(--line);font:14px "Courier Prime",monospace;color:var(--ink);padding:6px 10px;cursor:pointer;min-height:36px;white-space:pre}
+.ln b{width:30px;color:var(--mut);flex:none}
+.ln[aria-pressed=true]{background:var(--hi);outline:2px solid var(--acc);outline-offset:-2px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:15px "IBM Plex Sans",sans-serif;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--hi)}
+.t{font:14px "Courier Prime",monospace;margin:3px 0}
+@media (prefers-reduced-motion:no-preference){.stamp.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(2) rotate(-12deg);opacity:0}}}
+</style>
+</head>
+<body>
+<header>
+<h1>Code Detective <span class="stamp" style="font-size:13px">V2</span></h1>
+<p class="sub">Six cases, three departments, any language. Scan, investigate, crack the case.</p>
+<nav role="tablist" aria-label="Sections">
+<button role="tab" aria-selected="true" data-t="play">Play</button>
+<button role="tab" aria-selected="false" data-t="board">Host board</button>
+<button role="tab" aria-selected="false" data-t="hg">Host guide</button>
+<button role="tab" aria-selected="false" data-t="pg">Player guide</button>
+</nav>
+</header>
+<main>
+
+<section id="play" class="on">
+<div id="start" class="card">
+<h2>Open a new case file</h2>
+<p>Pick any cases you like, in any order. Each takes 5 to 10 minutes. Solve them with the built-in tools or your own language (Python, Java, JavaScript, C++, Excel). Only your final answer is scored. Finish 3 or more for a strong Skills Card.</p>
+<label for="handle"><b>Pick a handle</b> (shown on the leaderboard)</label>
+<input id="handle" maxlength="20" placeholder="e.g. NightOwl42" autocomplete="off">
+<p><label><input type="checkbox" id="consent" style="width:auto"> I agree that my handle, score, tools used and time are stored and shared with the recruiting team.</label></p>
+<button class="b" id="go">Start investigating</button>
+<div class="msg bad" id="startErr"></div>
+</div>
+
+<div id="boardCases" hidden>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Case board</h2><div class="meta"><span>Solved <b id="bSolved">0</b>/6</span><span>Score <b id="bScore">0</b></span></div></div>
+<p class="sub">Choose a case. You can come back to unfinished ones.</p>
+<div class="depts" id="depts"></div>
+<div class="row" style="margin-top:12px"><button class="b" id="finish" disabled>Finish and get my Skills Card</button></div>
+</div>
+</div>
+
+<div id="case" hidden>
+<div class="card">
+<div class="row" style="justify-content:space-between"><button class="b alt" id="back">← Case board</button><span class="stamp" id="cStamp" hidden>SOLVED</span></div>
+<h2 id="cTitle" style="margin-top:12px"></h2>
+<div class="meta"><span>Department <b id="cDept"></b></span><span>Time <b class="pill" id="clock">0:00</b></span><span>Hints used <b id="hUsed">0</b></span><span>Score <b id="tot">0</b></span></div>
+<p id="story"></p>
+<p><b>Question:</b> <span id="q"></span></p>
+</div>
+
+<div class="card" id="sqlCard">
+<h3 style="margin-top:0">Evidence console (SQL)</h3>
+<p class="sub" id="schema"></p>
+<div class="row" id="chips"></div>
+<textarea id="sql" spellcheck="false" aria-label="SQL query"></textarea>
+<div class="row" style="margin-top:8px"><button class="b" id="run">Run query</button></div>
+<div class="msg bad" id="sqlErr"></div>
+<div class="scroll" id="out" hidden></div>
+</div>
+
+<div class="card" id="dataCard">
+<h3 style="margin-top:0" id="evLabel">Evidence</h3>
+<p class="sub" id="evHelp"></p>
+<textarea id="ev" readonly style="min-height:110px" aria-label="Evidence data"></textarea>
+<button class="b alt" id="copy" style="margin-top:6px">Copy evidence</button>
+</div>
+
+<div class="card" id="jsCard">
+<h3 style="margin-top:0">JavaScript workbench</h3>
+<p class="sub">Write <code>dedupeTrades(trades)</code> and return the ids you keep. Runs right here in your browser. Python or Java? Use the copied data and run it yourself.</p>
+<textarea id="jsCode" spellcheck="false" style="min-height:150px" aria-label="JavaScript code"></textarea>
+<div class="row" style="margin-top:8px"><button class="b" id="runJs">Run tests</button></div>
+<div id="jsOut" style="margin-top:8px"></div>
+</div>
+
+<div class="card" id="bugCard">
+<h3 style="margin-top:0">Code review</h3>
+<p class="sub">Tap the line with the bug, then choose what is wrong with it.</p>
+<div class="code" id="code"></div>
+<div id="opts"></div>
+</div>
+
+<div class="card">
+<div class="row"><button class="b alt" id="hintBtn">Get a hint (−15)</button><label class="row" style="gap:6px">Tool used <select id="tool" aria-label="Tool used"><option>SQL console</option><option>Python</option><option>Java</option><option>JavaScript</option><option>C / C++ / C# / Go</option><option>Excel / Sheets</option><option>No code (tap only)</option><option>Other</option></select></label></div>
+<div id="hints"></div>
+<div id="ansRow" style="margin-top:10px"><input id="ans" placeholder="Type your answer" aria-label="Answer" autocomplete="off"></div>
+<button class="b" id="sub" style="margin-top:10px">Check answer</button>
+<div class="msg" id="res"></div>
+<div id="reveal" hidden></div>
+<p style="margin:12px 0 0"><label for="how"><b>Optional:</b> how did you find it? (2 sentences, or paste your code – the recruiter reads this, it is not scored)</label></p>
+<textarea id="how" style="min-height:60px"></textarea>
+</div>
+</div>
+
+<div id="done" class="card" hidden>
+<h2>Case closed</h2>
+<div class="skill" id="skill"></div>
+<p class="sub">Add the line below to your resume or LinkedIn. In production, the link opens a read-only verified summary for recruiters.</p>
+<textarea id="line" readonly style="min-height:60px"></textarea>
+<div class="row" style="margin-top:8px"><button class="b" id="copyLine">Copy resume line</button><button class="b alt" id="more">Back to cases</button><button class="b alt" id="again">New handle</button></div>
+</div>
+</section>
+
+<section id="board">
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2>Live leaderboard</h2><span class="stamp">LIVE</span></div>
+<p class="sub">Put this on the booth screen. It refreshes every 2 seconds. In this prototype, scores come from this browser plus demo players; production reads from a shared database.</p>
+<ol class="lb" id="lb"></ol>
+<h3>Recent activity</h3><div id="ticker"></div>
+<div class="row" style="margin-top:12px"><button class="b alt" id="sim">Simulate a student solve</button><button class="b alt" id="reset">Reset board</button></div>
+</div>
+</section>
+
+<section id="hg">
+<div class="card">
+<h2>Host guide</h2>
+<h3>The six cases</h3>
+<div class="scroll" style="max-height:none"><table style="white-space:normal">
+<tr><th>Department</th><th>Case</th><th>Languages</th><th>Skill shown</th></tr>
+<tr><td>Forensics</td><td>The late-night trader</td><td>SQL console or any</td><td>Anomaly detection, GROUP BY</td></tr>
+<tr><td>Forensics</td><td>The big ledger (20,000 rows)</td><td>Any language</td><td>Efficiency: hash map beats double loop</td></tr>
+<tr><td>Cyber Ops</td><td>The 2 AM outage</td><td>SQL console or any</td><td>Root cause analysis</td></tr>
+<tr><td>Cyber Ops</td><td>Spot the bug</td><td>Tap only, phone friendly</td><td>Code review, security awareness</td></tr>
+<tr><td>Cryptography</td><td>The cipher</td><td>Any language</td><td>Decoding, string handling</td></tr>
+<tr><td>Cryptography</td><td>Fix the duplicates</td><td>JavaScript in browser, or any</td><td>Writing a function, tests, hashing</td></tr>
+</table></div>
+<h3>Before the event (30 minutes)</h3>
+<ol><li>Deploy the app and print one large QR code with the short URL underneath.</li>
+<li>Open the <b>Host board</b> on a TV. Run one test solve end to end.</li>
+<li>Decide a prize or fast-track interview for the top scorers.</li>
+<li>Print the Player guide for the booth.</li></ol>
+<h3>At the booth</h3>
+<ul><li>One line pitch: “Scan, pick a handle, crack a case in your favorite language, see your name on the screen.”</li>
+<li>Read out new top-3 entries by handle. Visible wins pull in a crowd.</li>
+<li>Do not give answers. In-app hints (−15 points) are the only help.</li>
+<li>Steer people to the case that fits them: phone users to Spot the bug, laptop users to the ledger.</li></ul>
+<h3>Scoring</h3>
+<ul><li>100 points per case, −15 per hint, −5 per wrong answer (floor of 10).</li>
+<li>Speed bonus up to +20, dropping 1 every 30 seconds.</li>
+<li>Tiers: Rookie, Detective (380+), Chief Inspector (560+). Maximum is 720.</li>
+<li>The Skills Card also lists which tools the candidate used, so you can see language breadth.</li></ul>
+<h3>Reviewing candidates</h3>
+<ul><li>Sort by score, then read the “how did you find it” notes. Clear method with few hints is the best signal.</li>
+<li>In the follow-up, ask them to walk through one case. That check also screens out copy-paste and AI-only answers.</li>
+<li>Score blind where possible and use the result as one signal, not a filter.</li></ul>
+<h3>Host answer lookup (prototype)</h3>
+<p class="sub">Each handle has its own answers. Enter a handle to settle a dispute. In production this would sit behind a host login.</p>
+<div class="row"><input id="lookH" placeholder="Handle" style="flex:1;min-width:160px"><button class="b alt" id="look">Show answers</button></div>
+<div id="lookOut" class="t" style="margin-top:8px"></div>
+<h3>Limits of this prototype and next steps</h3>
+<ul><li>Answers are checked in the page. Production: check on a server against stored hashes.</li>
+<li>The leaderboard is browser-local. Production: Supabase or Firebase, one row per solved case.</li>
+<li>JavaScript runs on the candidate’s device with no timeout. An infinite loop freezes that tab only. Python in the browser needs a different host than this page, so Python and Java candidates run code themselves and submit the answer.</li>
+<li>For server-side Java, C++ or Go grading, add a sandboxed runner like Piston or Judge0.</li>
+<li>Still to build: resume upload, recruiter dashboard, verified Skills Card link, and the REST API case.</li></ul>
+</div>
+</section>
+
+<section id="pg">
+<div class="card">
+<h2>Player guide</h2>
+<h3>How it works</h3>
+<ol><li>Pick a handle and open the case board.</li>
+<li>Choose any case. Read the story, explore the evidence, and work out the answer.</li>
+<li>Choose the tool you used, type your answer, and press <b>Check answer</b>.</li>
+<li>Solve as many as you like, then press <b>Finish</b> for your Skills Card.</li></ol>
+<h3>Use any language</h3>
+<ul><li>Data cases give you a <b>Copy evidence</b> button. Paste it into Python, Java, Excel or anything else.</li>
+<li>Your data is unique to your handle, so only your own answer works.</li>
+<li>Fix the duplicates has a built-in JavaScript workbench with tests.</li>
+<li>Spot the bug needs no typing, just taps.</li></ul>
+<h3>SQL cheat sheet</h3>
+<ul><li><code>SELECT * FROM trades LIMIT 10</code> – peek at the data</li>
+<li><code>WHERE hour &gt;= 18 AND side = 'BUY'</code> – filter rows</li>
+<li><code>SELECT trader, COUNT(*) AS n FROM trades GROUP BY trader</code> – count per group</li>
+<li><code>ORDER BY n DESC</code> – biggest first. <code>ASC</code> – earliest first</li>
+<li>Also: <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>, <code>LIKE 'AA%'</code></li></ul>
+<h3>Tips</h3>
+<ul><li>Ask “what does normal look like?” then hunt for what breaks the pattern.</li>
+<li>The loudest signal is not always the cause. Think about order of events.</li>
+<li>Big data? A slower approach may not finish. Think about lookups.</li>
+<li>Hints cost 15 points. Use one if you are stuck for more than 3 minutes.</li></ul>
+<h3>Your data</h3>
+<p>We store your handle, score, tools, time and optional notes, and share them with the recruiting team.</p>
+</div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const BUGS=[
+{code:["def find(items, target):","    lo = 0","    hi = len(items)","    while lo < hi:","        mid = (lo + hi) // 2","        if items[mid] == target:","            return mid","        elif items[mid] < target:","            lo = mid","        else:","            hi = mid","    return -1"],line:9,opts:["Memory leak","Infinite loop: lo never moves past mid","Wrong return type","Integer overflow"],ok:1},
+{code:["def get_trades(trader):","    conn = db.connect()","    query = \"SELECT * FROM trades WHERE trader = '\" + trader + \"'\"","    rows = conn.execute(query)","    conn.close()","    return rows"],line:3,opts:["Race condition","Missing index","SQL injection from unescaped input","Resource leak"],ok:2},
+{code:["def average_latency(values):","    total = 0","    for v in values:","        total += v","    return total / len(values)"],line:5,opts:["Divide by zero on empty input","Off-by-one in the loop","Wrong data type","Unused variable"],ok:0}];
+
+function gen(seed){
+ const r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const T=[...Array(12)].map((_,i)=>"TR-"+String(i+1).padStart(2,"0")),sy=["AAPL","MSFT","JPM","GS","XOM","TSLA","NVDA"];
+ const rogue=T[ri(0,11)],others=T.filter(t=>t!==rogue);
+ const trades=[...Array(300)].map((_,i)=>({id:1000+i,trader:T[ri(0,11)],symbol:sy[ri(0,6)],side:r()<.5?"BUY":"SELL",qty:ri(1,50)*100,price:+(ri(50,400)+r()).toFixed(2),hour:ri(8,17),status:["FILLED","FILLED","FILLED","AMENDED","CANCELLED"][ri(0,4)]}));
+ const idx=[...Array(300).keys()].sort(()=>r()-.5);
+ idx.slice(0,14).forEach(i=>{trades[i].trader=rogue;trades[i].hour=ri(22,23)});
+ idx.slice(14,20).forEach((i,k)=>{trades[i].trader=others[k];trades[i].hour=ri(18,21)});
+ const sv=["gateway","auth","orders","pricing","db"],root=["auth","orders","pricing","db"][ri(0,3)],m0=ri(20,30);
+ let L=[...Array(240)].map(()=>({minute:ri(0,59),service:sv[ri(0,4)],level:r()<.1?"WARN":"INFO",latency_ms:ri(20,180)}));
+ const err=(s,m)=>L.push({minute:m,service:s,level:"ERROR",latency_ms:ri(900,3000)});
+ err(root,m0);err(root,m0);err(root,m0+1);
+ for(let k=0;k<12;k++)err("gateway",m0+2+ri(0,6));
+ sv.filter(s=>s!==root&&s!=="gateway").forEach(s=>{for(let k=0;k<ri(2,4);k++)err(s,m0+3+ri(0,6))});
+ L.sort((a,b)=>a.minute-b.minute);L.forEach((x,i)=>x.id=i+1);
+ // cipher
+ const words=["ORCHID","FALCON","LANTERN","MARBLE","SAFFRON","TUNDRA","COBALT","EMBER"],word=words[ri(0,7)],shift=ri(3,11);
+ const enc=btoa(("THE VAULT CODE IS "+word).replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+shift)%26+65)));
+ // ledger
+ const N=20000;let amts,a,b,target;
+ for(let tries=0;tries<30;tries++){
+  const seen=new Set();amts=[];while(amts.length<N){const v=ri(1000,99999999);if(!seen.has(v)){seen.add(v);amts.push(v)}}
+  a=ri(0,N-1);b=ri(0,N-1);if(a===b)continue;target=amts[a]+amts[b];
+  const mp=new Map(amts.map((v,i)=>[v,i]));let cnt=0;for(const v of amts)if(mp.has(target-v)&&mp.get(target-v)!==mp.get(v))cnt++;
+  if(cnt===2)break;
+ }
+ const ledAns=[Math.min(a,b)+1,Math.max(a,b)+1].join(",");
+ // dedupe
+ const dt=[...Array(400)].map((_,i)=>({id:i+1,trader:"T"+ri(1,8),symbol:sy[ri(0,4)],qty:ri(1,3)*100}));
+ const uniq=new Set(dt.map(x=>x.trader+"|"+x.symbol+"|"+x.qty)).size;
+ const bi=ri(0,2);
+ return{trades,logs:L,dt,
+  ev:[null,null,enc,"id,amount_cents\n"+amts.map((v,i)=>(i+1)+","+v).join("\n"),"id,trader,symbol,qty\n"+dt.map(x=>[x.id,x.trader,x.symbol,x.qty].join(",")).join("\n"),null],
+  shift,target,bug:bi,
+  a:[rogue,root,word,ledAns,String(uniq),(BUGS[bi].line)+"|"+BUGS[bi].ok]};
+}
+
+const CASES=[
+{dept:"Forensics",tag:"SQL console or any language",ui:"sql",t:"The late-night trader",table:"trades",cols:"id, trader, symbol, side, qty, price, hour, status",
+ story:()=>"Compliance flagged unusual activity on the equities desk. Normal trading runs from hour 8 to hour 17. Someone is trading when the desk should be dark.",
+ q:"Which trader ID is responsible? (format TR-00)",ex:["SELECT * FROM trades LIMIT 10","SELECT trader, COUNT(*) AS n FROM trades WHERE hour >= 18 GROUP BY trader ORDER BY n DESC"],
+ hints:["What does normal look like? Check which hours the desk is supposed to be active.","Try filtering for hour >= 18, then GROUP BY trader with COUNT(*) and ORDER BY it descending."],
+ reveal:"Pattern: anomaly detection. Define “normal” first (a baseline), then rank who deviates most. Several decoys trade late once, but only one has a cluster."},
+{dept:"Cyber Ops",tag:"SQL console or any language",ui:"sql",t:"The 2 AM outage",table:"logs",cols:"id, minute, service, level, latency_ms",
+ story:()=>"Production went down. Five services wrote logs during the hour. The gateway is shouting the loudest, but the on-call engineer suspects it is a victim, not the cause.",
+ q:"Which service is the root cause? (service name)",ex:["SELECT service, COUNT(*) AS n FROM logs WHERE level = 'ERROR' GROUP BY service","SELECT * FROM logs WHERE level = 'ERROR' ORDER BY minute ASC LIMIT 5"],
+ hints:["The service with the most errors is usually a victim. Think about what failed first.","Filter level = 'ERROR' and ORDER BY minute ASC. The earliest error points to the cause."],
+ reveal:"Pattern: root cause analysis. Failures cascade downstream, so the first failure in time beats the loudest one."},
+{dept:"Cryptography",tag:"Any language",ui:"data",t:"The cipher",ev:2,label:"Intercepted message",
+ story:d=>"A seized note was disguised in two layers. Layer 1: Base64 encoding. Layer 2: every letter was shifted forward in the alphabet by "+d.shift+" places (A becomes "+String.fromCharCode(65+d.shift)+"). Undo both, in the right order, to read it.",
+ q:"What is the vault code word? (one word)",help:"Copy the message below into any language, or use your browser’s atob() in the console.",
+ hints:["Undo the layers in reverse order: decode the Base64 first, then shift the letters back.","To shift back, subtract the number from each letter and wrap around past A (mod 26)."],
+ reveal:"Pattern: layered encoding. Base64 is not encryption, and Caesar shifts are trivially reversible. Real systems use vetted crypto libraries."},
+{dept:"Forensics",tag:"Any language",ui:"data",t:"The big ledger",ev:3,label:"Ledger (20,000 transactions)",n:"ids",
+ story:d=>"Auditors suspect two transactions were split to hide a transfer. Exactly one pair of transactions adds up to "+d.target.toLocaleString()+" cents. A double loop over 20,000 rows works, but slowly.",
+ q:"Which two transaction IDs? (smaller first, like 123,456)",help:"Columns: id, amount_cents. Copy into your tool of choice.",
+ hints:["For each amount, you are looking for target minus that amount. How can you check for it instantly?","Store amounts in a hash map (dictionary) as you scan once. Look up target − amount before inserting."],
+ reveal:"Pattern: the two-sum problem. A hash map turns O(n²) into O(n). Same idea powers fast joins and deduplication."},
+{dept:"Cryptography",tag:"JavaScript here, or any language",ui:"data",js:1,t:"Fix the duplicates",ev:4,label:"Trade feed (400 trades)",
+ story:()=>"The trade feed re-sent some messages. Two trades are duplicates when trader, symbol and qty all match. Keep the first occurrence of each, preserve the original order, and return the ids you keep.",
+ q:"How many trades remain after removing duplicates in your feed?",help:"Columns: id, trader, symbol, qty. Use the JavaScript workbench below, or run the logic in Python, Java or anything else.",
+ hints:["Build a key from the three fields, like trader + \"|\" + symbol + \"|\" + qty.","Keep a Set of seen keys. Skip a trade if its key is already in the set."],
+ reveal:"Pattern: deduplication with a composite key and a hash set. It shows up in data pipelines, order management and caching."},
+{dept:"Cyber Ops",tag:"Tap only, no typing",ui:"bug",t:"Spot the bug",
+ story:()=>"You are reviewing a pull request. One line is wrong, and it would hurt in production.",
+ q:"Which line is the bug, and what is wrong with it?",
+ hints:["Read each line and imagine unusual input: empty, hostile, or an edge value.","Think about what happens on the very last loop, or on the very first call."],
+ reveal:"Pattern: code review. Check boundaries, empty input and untrusted input. These three catch most real defects."}];
+
+let S=null,tick=null;
+function runSQL(q){
+ q=q.trim().replace(/;$/,"");
+ const m=q.match(/^select\s+(.+?)\s+from\s+(\w+)(?:\s+where\s+(.+?))?(?:\s+group\s+by\s+(\w+))?(?:\s+order\s+by\s+(\w+)(?:\s+(asc|desc))?)?(?:\s+limit\s+(\d+))?$/i);
+ if(!m)throw"Could not read that query. Use: SELECT … FROM table [WHERE …] [GROUP BY col] [ORDER BY col [DESC]] [LIMIT n]";
+ const[,sel,tb,wh,gb,ob,dir,lim]=m,tab=S.data[tb.toLowerCase()];
+ if(!tab||!["trades","logs"].includes(tb.toLowerCase()))throw"Unknown table “"+tb+"”. This case uses: "+CASES[S.cur].table;
+ const keys=Object.keys(tab[0]);let rows=tab;
+ if(wh)for(const part of wh.split(/\s+and\s+/i)){
+  const p=part.trim().match(/^(\w+)\s*(>=|<=|!=|<>|=|>|<|like)\s*(.+)$/i);
+  if(!p)throw"Could not read condition: "+part;
+  const[,c,op,raw]=p;if(!keys.includes(c))throw"Unknown column “"+c+"”. Columns: "+keys.join(", ");
+  let v=raw.trim();v=/^'.*'$/.test(v)?v.slice(1,-1):Number(v);
+  if(typeof v==="number"&&isNaN(v))throw"Put text values in single quotes, like 'ERROR'.";
+  const lo=op.toLowerCase(),re=lo==="like"?new RegExp("^"+String(v).replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/%/g,".*")+"$","i"):null;
+  rows=rows.filter(x=>lo==="like"?re.test(String(x[c])):lo==="="?x[c]==v:lo==="!="||lo==="<>"?x[c]!=v:lo===">"?x[c]>v:lo==="<"?x[c]<v:lo===">="?x[c]>=v:x[c]<=v);
+ }
+ const items=sel.split(",").map(s=>s.trim()),ag=/^(count|sum|avg|max|min)\((\*|\w+)\)(?:\s+as\s+(\w+))?$/i;
+ const specs=items.map(it=>{if(it==="*")return{star:1};const a=it.match(ag);if(a)return{f:a[1].toLowerCase(),c:a[2],n:a[3]||a[1].toLowerCase()};if(!keys.includes(it))throw"Unknown column “"+it+"”. Columns: "+keys.join(", ");return{c:it,n:it}});
+ const hasAg=specs.some(s=>s.f);let cols,out;
+ const calc=(g,s)=>{const vs=s.c==="*"?g:g.map(x=>x[s.c]);return s.f==="count"?g.length:s.f==="sum"?+vs.reduce((a,b)=>a+b,0).toFixed(2):s.f==="avg"?+(vs.reduce((a,b)=>a+b,0)/g.length).toFixed(2):s.f==="max"?Math.max(...vs):Math.min(...vs)};
+ if(gb||hasAg){
+  if(gb&&!keys.includes(gb))throw"Unknown column “"+gb+"”.";
+  const G={};rows.forEach(x=>{(G[gb?x[gb]:"all"]??=[]).push(x)});
+  cols=specs.map(s=>s.n);out=Object.values(G).map(g=>{const o={};specs.forEach(s=>{o[s.n]=s.f?calc(g,s):g[0][s.c]});return o});
+ }else if(specs[0].star){cols=keys;out=rows}else{cols=specs.map(s=>s.n);out=rows.map(x=>{const o={};specs.forEach(s=>o[s.n]=x[s.c]);return o})}
+ if(ob){if(!cols.includes(ob))throw"ORDER BY needs a column you selected: "+cols.join(", ");const d=dir&&dir.toLowerCase()==="desc"?-1:1;out=[...out].sort((a,b)=>(a[ob]>b[ob]?1:a[ob]<b[ob]?-1:0)*d)}
+ if(lim)out=out.slice(0,+lim);
+ return{cols,rows:out};
+}
+function table(res){
+ const n=res.rows.length,sh=res.rows.slice(0,60);
+ return"<table><tr>"+res.cols.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr>"+sh.map(r=>"<tr>"+res.cols.map(c=>"<td>"+esc(r[c])+"</td>").join("")+"</tr>").join("")+"</table>"+(n>60?"<p class=sub style='padding:4px 10px'>Showing 60 of "+n+" rows. Add LIMIT or a filter.</p>":n?"":"<p class=sub style='padding:4px 10px'>No rows matched.</p>");
+}
+
+function show(id){document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===id));if(id==="board")renderBoard()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const norm=(c,v)=>c.n==="ids"?((String(v).match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b).join(",")):String(v).toLowerCase().replace(/\s/g,"");
+
+function views(w){["start","boardCases","case","done"].forEach(x=>$("#"+x).hidden=x!==w)}
+function renderCases(){
+ const depts=["Forensics","Cyber Ops","Cryptography"];
+ $("#depts").innerHTML="";
+ depts.forEach(d=>{
+  const box=document.createElement("div");box.className="dept";box.innerHTML="<h3>"+d+"</h3>";
+  CASES.forEach((c,i)=>{if(c.dept!==d)return;const b=document.createElement("button");b.className="cb"+(S.cs[i].done?" done":"");b.innerHTML=esc(c.t)+"<small>"+esc(c.tag)+"</small>";b.onclick=()=>openCase(i);box.appendChild(b)});
+  $("#depts").appendChild(box);
+ });
+ const n=S.cs.filter(k=>k.done).length;$("#bSolved").textContent=n;$("#bScore").textContent=S.pts;$("#finish").disabled=!n;
+ views("boardCases");
+}
+function openCase(i){
+ S.cur=i;S.sel=null;S.cause=null;const c=CASES[i],k=S.cs[i],D=S.data;if(!k.t0)k.t0=Date.now();
+ $("#cTitle").textContent=c.t;$("#cDept").textContent=c.dept;$("#story").textContent=c.story(D);$("#q").textContent=c.q||"";
+ $("#sqlCard").hidden=c.ui!=="sql";$("#dataCard").hidden=c.ui!=="data";$("#jsCard").hidden=!c.js;$("#bugCard").hidden=c.ui!=="bug";$("#ansRow").hidden=c.ui==="bug";
+ if(c.ui==="sql"){
+  $("#schema").textContent="Table "+c.table+"("+c.cols+") – "+D[c.table].length+" rows";
+  $("#chips").innerHTML="";c.ex.forEach(e=>{const b=document.createElement("button");b.className="chip";b.textContent=e.length>46?e.slice(0,44)+"…":e;b.title=e;b.onclick=()=>{$("#sql").value=e};$("#chips").appendChild(b)});
+  $("#sql").value="SELECT * FROM "+c.table+" LIMIT 10";$("#out").hidden=true;$("#sqlErr").textContent="";$("#tool").value="SQL console";
+ }
+ if(c.ui==="data"){$("#evLabel").textContent=c.label;$("#evHelp").textContent=c.help;$("#ev").value=D.ev[i];$("#copy").textContent="Copy evidence";$("#tool").value="Python"}
+ if(c.js){$("#jsCode").value="function dedupeTrades(trades) {\n  // return the ids of the trades you keep, in order\n  return [];\n}";$("#jsOut").innerHTML="";$("#tool").value="JavaScript"}
+ if(c.ui==="bug"){
+  const B=BUGS[D.bug];$("#tool").value="No code (tap only)";
+  $("#code").innerHTML="";B.code.forEach((l,j)=>{const b=document.createElement("button");b.className="ln";b.setAttribute("aria-pressed","false");b.innerHTML="<b>"+(j+1)+"</b>"+esc(l);b.onclick=()=>{S.sel=j+1;[...$("#code").children].forEach((x,y)=>x.setAttribute("aria-pressed",y===j))};$("#code").appendChild(b)});
+  $("#opts").innerHTML="";B.opts.forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.setAttribute("aria-pressed","false");b.textContent=o;b.onclick=()=>{S.cause=j;[...$("#opts").children].forEach((x,y)=>x.setAttribute("aria-pressed",y===j))};$("#opts").appendChild(b)});
+ }
+ $("#hints").innerHTML="";for(let j=0;j<k.h;j++)addHint(j);
+ $("#hintBtn").disabled=k.h>=c.hints.length||k.done;$("#hUsed").textContent=k.h;
+ $("#ans").value="";$("#ans").disabled=k.done;$("#sub").disabled=k.done;$("#res").textContent="";$("#reveal").hidden=!k.done;$("#cStamp").hidden=!k.done;$("#how").value=k.how||"";$("#tot").textContent=S.pts;
+ if(k.done){$("#res").innerHTML="<span class=good>Solved: +"+k.pts+" points</span>";$("#reveal").className="hint";$("#reveal").textContent=c.reveal}
+ views("case");window.scrollTo(0,0);
+}
+function addHint(j){const p=document.createElement("div");p.className="hint";p.textContent="Hint "+(j+1)+": "+CASES[S.cur].hints[j];$("#hints").appendChild(p)}
+$("#back").onclick=()=>{const k=S.cs[S.cur];if(!k.done)k.how=$("#how").value;renderCases()};
+$("#go").onclick=()=>{
+ const h=$("#handle").value.trim();
+ if(h.length<2)return $("#startErr").textContent="Enter a handle of at least 2 characters.";
+ if(!$("#consent").checked)return $("#startErr").textContent="Tick the consent box to continue.";
+ $("#startErr").textContent="";const d=gen(hash(h.toLowerCase()));
+ S={h0:h,data:d,ans:d.a,cs:CASES.map(()=>({h:0,w:0,done:false,pts:0,secs:0,t0:null,tool:"",how:""})),cur:0,pts:0};
+ renderCases();clearInterval(tick);
+ tick=setInterval(()=>{const k=S&&S.cs[S.cur];if(k&&k.t0&&!$("#case").hidden)$("#clock").textContent=fmt(Math.floor((Date.now()-k.t0)/1000))},500);
+};
+$("#run").onclick=()=>{try{$("#sqlErr").textContent="";$("#out").innerHTML=table(runSQL($("#sql").value));$("#out").hidden=false}catch(e){$("#sqlErr").textContent=String(e);$("#out").hidden=true}};
+$("#hintBtn").onclick=()=>{const c=CASES[S.cur],k=S.cs[S.cur];if(k.h>=c.hints.length)return;addHint(k.h);k.h++;$("#hUsed").textContent=k.h;if(k.h>=c.hints.length)$("#hintBtn").disabled=true};
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#ev").value);$("#copy").textContent="Copied"}catch(e){$("#ev").select();$("#copy").textContent="Select all and copy"}};
+$("#runJs").onclick=()=>{
+ let fn;const o=$("#jsOut");
+ try{fn=new Function($("#jsCode").value+"\n;return typeof dedupeTrades==='function'?dedupeTrades:null")();if(!fn)throw"Define a function named dedupeTrades."}catch(e){return o.innerHTML="<span class=bad>"+esc(e)+"</span>"}
+ const mk=(id,t,s,q)=>({id,trader:t,symbol:s,qty:q});
+ const T=[["empty list",[],[]],["different trades are all kept",[mk(1,"A","X",100),mk(2,"B","X",100)],[1,2]],["keeps the first duplicate",[mk(1,"A","X",100),mk(2,"A","X",100),mk(3,"A","Y",100)],[1,3]],["preserves order, qty matters",[mk(5,"A","X",200),mk(3,"A","X",100),mk(9,"A","X",200)],[5,3]]];
+ let html="",pass=0;
+ T.forEach(([n,inp,exp])=>{let ok=false,got;try{got=fn(JSON.parse(JSON.stringify(inp)));ok=JSON.stringify(got)===JSON.stringify(exp)}catch(e){got=String(e)}if(ok)pass++;html+="<div class=t><span class="+(ok?"good":"bad")+">"+(ok?"PASS":"FAIL")+"</span> "+esc(n)+(ok?"":" – got "+esc(JSON.stringify(got)))+"</div>"});
+ try{const res=fn(JSON.parse(JSON.stringify(S.data.dt)));html+="<p><b>"+pass+"/"+T.length+" tests pass.</b> On your 400-trade feed, your function keeps <b>"+(Array.isArray(res)?res.length:"?")+"</b> trades"+(pass===T.length?". Enter that number as your answer.":". Fix the failing tests before trusting that number.")+"</p>"}catch(e){html+="<p class=bad>Error on your feed: "+esc(e)+"</p>"}
+ o.innerHTML=html;
+};
+$("#sub").onclick=()=>{
+ const c=CASES[S.cur],k=S.cs[S.cur];if(k.done)return;let g;
+ if(c.ui==="bug"){if(S.sel==null||S.cause==null)return $("#res").innerHTML="<span class=bad>Tap a line and choose a cause first.</span>";g=S.sel+"|"+S.cause}
+ else g=norm(c,$("#ans").value);
+ if(!g)return;
+ if(g===norm(c,S.ans[S.cur])){
+  const secs=Math.floor((Date.now()-k.t0)/1000),base=Math.max(10,100-15*k.h-5*k.w),bonus=Math.max(0,20-Math.floor(secs/30)),pts=base+bonus;
+  k.done=true;k.pts=pts;k.secs=secs;k.tool=$("#tool").value;k.how=$("#how").value;S.pts+=pts;$("#tot").textContent=S.pts;
+  $("#res").innerHTML="<span class=good>Correct! +"+pts+" points ("+base+" base, "+bonus+" speed bonus)</span>";
+  const st=$("#cStamp");st.hidden=false;st.classList.add("pop");
+  $("#reveal").hidden=false;$("#reveal").className="hint";$("#reveal").textContent=c.reveal;
+  $("#ans").disabled=true;$("#sub").disabled=true;$("#hintBtn").disabled=true;
+  post(S.h0,c.t,pts,S.cs.filter(x=>x.done).length);
+ }else{k.w++;$("#res").innerHTML="<span class=bad>Not quite. Re-check the evidence and try again (−5 per wrong answer).</span>"}
+};
+$("#ans").addEventListener("keydown",e=>{if(e.key==="Enter")$("#sub").click()});
+const tier=p=>p>=560?"Chief Inspector":p>=380?"Detective":"Rookie";
+$("#finish").onclick=()=>{
+ clearInterval(tick);const done=S.cs.filter(k=>k.done),secs=done.reduce((a,k)=>a+k.secs,0),hints=S.cs.reduce((a,k)=>a+k.h,0);
+ const tools=[...new Set(done.map(k=>k.tool))].join(", "),depts=[...new Set(CASES.filter((c,i)=>S.cs[i].done).map(c=>c.dept))].join(", ");
+ const id="CD-"+hash(S.h0+S.pts+secs).toString(36).toUpperCase().slice(0,6);
+ $("#skill").innerHTML="<h2 style='margin:0'>Skills Card</h2><p><b>"+esc(S.h0)+"</b> – "+tier(S.pts)+"</p><div class=meta><span>Cases solved: <b>"+done.length+"/6</b></span><span>Score: <b>"+S.pts+"</b></span><span>Time: <b>"+fmt(secs)+"</b></span><span>Hints: <b>"+hints+"</b></span></div><p class=mono>Departments: "+esc(depts)+"</p><p class=mono>Tools: "+esc(tools)+"</p><p class=mono>ID "+id+"</p>";
+ $("#line").value="Code Detective – "+tier(S.pts)+", score "+S.pts+", "+done.length+"/6 cases ("+tools+"), verified ID "+id+" (detective.example.com/c/"+id+")";
+ views("done");
+};
+$("#copyLine").onclick=async()=>{try{await navigator.clipboard.writeText($("#line").value);$("#copyLine").textContent="Copied"}catch(e){$("#line").select()}};
+$("#more").onclick=()=>{tick=setInterval(()=>{const k=S&&S.cs[S.cur];if(k&&k.t0&&!$("#case").hidden)$("#clock").textContent=fmt(Math.floor((Date.now()-k.t0)/1000))},500);renderCases()};
+$("#again").onclick=()=>{views("start");$("#handle").value="";$("#consent").checked=false};
+
+// Host answer lookup
+$("#look").onclick=()=>{const h=$("#lookH").value.trim();if(!h)return;const d=gen(hash(h.toLowerCase()));$("#lookOut").innerHTML=CASES.map((c,i)=>esc(c.t)+": <b>"+esc(i===5?"line "+d.a[5].split("|")[0]+", "+BUGS[d.bug].opts[BUGS[d.bug].ok]:d.a[i])+"</b>").join("<br>")};
+
+// Leaderboard (browser-local in this prototype; use a shared database in production)
+const DEMO={players:{Maya:{pts:470,cases:5},Dev:{pts:398,cases:4},Sam:{pts:262,cases:3},Priya:{pts:219,cases:2},Jon:{pts:104,cases:1}},ev:["Maya cracked The big ledger (+118)","Dev cracked The cipher (+101)"]};
+const load=()=>{try{return JSON.parse(localStorage.getItem("cd2_board"))||structuredClone(DEMO)}catch(e){return structuredClone(DEMO)}};
+const save=b=>{try{localStorage.setItem("cd2_board",JSON.stringify(b))}catch(e){}};
+function post(h,t,p,n){const B=load(),o=B.players[h]||(B.players[h]={pts:0,cases:0});o.pts+=p;o.cases=n||o.cases+1;B.ev.unshift(h+" cracked "+t+" (+"+p+")");B.ev=B.ev.slice(0,6);save(B)}
+function renderBoard(){
+ const B=load(),rows=Object.entries(B.players).sort((a,b)=>b[1].pts-a[1].pts).slice(0,10);
+ $("#lb").innerHTML=rows.map(([h,o])=>"<li><span>"+esc(h)+"</span><span class=mono>"+o.pts+" pts · "+o.cases+"/6</span></li>").join("");
+ $("#ticker").innerHTML=B.ev.map(e=>"<div class=tick>"+esc(e)+"</div>").join("");
+}
+setInterval(()=>{if($("#board").classList.contains("on"))renderBoard()},2000);
+$("#sim").onclick=()=>{const n=["Alex","Riya","Chen","Omar","Zoe","Luis","Ana"],h=n[Math.floor(Math.random()*n.length)]+Math.floor(Math.random()*90+10);post(h,CASES[Math.floor(Math.random()*6)].t,60+Math.floor(Math.random()*70),1+Math.floor(Math.random()*3));renderBoard()};
+$("#reset").onclick=()=>{save(structuredClone(DEMO));renderBoard()};
+renderBoard();
+</script>
+</body>
+</html>
